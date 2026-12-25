@@ -61,4 +61,6 @@ Tiếp theo là quá trình linking (liên kết):
     C++ code thực hiện từ trên xuống dưới khi đọc hàm từ thư viện được link không qua #include thì nó vẫn chưa nhận được hàm đó, nên cần một lời gọi hàm ví dụ 
     Sayhello(); 
     để là nền của hàm. Do vậy các file header thường chứa lời gọi hàm chủ yếu để đỡ rối khi file thư viện của cả đống hàm
-    
+
+
+C
