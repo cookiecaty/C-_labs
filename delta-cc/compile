@@ -1,1 +1,0 @@
-gcc -O2 -std=c11 -Wall -Wextra -Werror all -E a.c b.c
