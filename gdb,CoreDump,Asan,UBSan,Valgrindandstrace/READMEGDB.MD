@@ -17,8 +17,9 @@ Tài liệu tra cứu nhanh và nhật ký thực hành gỡ lỗi chương trì
 | Thành phần | Phiên bản / Cấu hình |
 | :--- | :--- |
 | **OS** | Ubuntu 24.04 LTS (x86_64) |
-| **Compiler** | `g++` (ghi rõ kết quả `g++ --version`) |
-| **Debugger** | `gdb` (ghi rõ kết quả `gdb --version`) |
+| **Compiler** | `g++` g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0`) |
+| **Debugger** | `gdb` GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1`) |
+
 
 ### Biên dịch kèm debug symbols
 Luôn bật `-g` để sinh bảng ánh xạ DWARF và giữ `-O0` để tránh trình biên dịch tối ưu hóa làm mất biến hoặc đảo thứ tự lệnh:

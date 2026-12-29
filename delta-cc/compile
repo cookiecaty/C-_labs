@@ -1,1 +1,1 @@
-gcc -O2 -std=c11 -Wall -Wextra -Werror none a.c b.c
+gcc -O2 -std=c11 -Wall -Wextra -Werror all -E a.c b.c
