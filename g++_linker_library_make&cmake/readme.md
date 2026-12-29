@@ -57,10 +57,10 @@ Mình vừa mới tìm hiểu thì  -Wall -Wextra  đều chạy trong tiến tr
 
 Ở -O1, -O2 trở lên: Khi trình biên dịch xây dựng đồ thị luồng điều khiển và phân tích giá trị biến để tối ưu hóa, nó "nhìn xuyên" qua code kỹ hơn rất nhiều. Lúc này, -Wall -Wextra sẽ bắt được thêm các lỗi logic tiềm ẩn mà -O0 không thấy.
 
-Tiếp theo là quá trình Assembly (Hợp dịch):
+# Tiếp theo là quá trình Assembly (Hợp dịch):
     Quá trình này sau khi biên dịch chuyển thì biến đổi assembly thành mã máy 0 1
 
-Tiếp theo là quá trình linking (liên kết):
+# Tiếp theo là quá trình linking (liên kết):
     Cái quá trình này sinh ra để tối ưu tốc độ biên dịch (hay còn có chức năng gì đó thì mình cũng chưa biết nữa)
     Vậy tối ưu như thế nào, bình thường khi mà mình code xong một file cpp tích hợp thư viện các kiểu thì khi tiền xử lí nó sẽ thay include, define vào. Vấn đề ở đây là gì ? Nếu mình code một file có kết nối cả trăm thư viện đi thì khi thay đổi một cái gì đó nhỏ xíu ở thư viện nào đó, thì mình phải biên dịch lại tất cả.
     Để mà không mất nhiều thời gian biên dịch lại một file chứa toàn bộ thư viện thì người ta đặt ra câu hỏi là: làm sao để khi thay đổi một file thì chỉ cần biên dịch lại file đó mà không phải biên dịch lại tất cả (cái này mình tự thêm vào chứ người ta có suy nghĩ thế không thì mình không biết=)) ) . Để giải quyết điều này thì suy nghĩ là sẽ tạo ra một tiến trình. Ở tiến trình đó xử lí việc nhận các hàm từ file không chèn hàm vào code tiền xử lí. Nên việc thay đổi code trong file thư viện được link sẽ không phải biên dịch lại.
@@ -151,4 +151,6 @@ static int hidden_var = 7;
 Ta phân tích đầu tiên static int hidden_var = 7; là biến => thuộc {D,d,B,b}
 Tiếp theo ta thấy hidden_var != 0 => thuộc {D, d}
 Tiếp theo ta thấy hidden_var thuộc biến cục bộ => hidden_var loại d
+
+
 
