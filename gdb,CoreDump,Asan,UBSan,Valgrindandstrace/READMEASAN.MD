@@ -185,4 +185,40 @@ Shadow bytes around the buggy address:
 ** ASan sẽ cấp trọn 24 byte, nhưng giá trị shadow byte (từ 1 -> 7) để khóa chặt phần thừa còn lại
 **Quy tắc cực kỳ gọn**: nếu 1 shadow byte mang giá trị k (từ 1 đến 7), điều đó có nghĩa là chỉ k byte đầu tiên trong cụm 8 byte đó là hợp lệ, còn 8 - k byte phía sau bị đánh độc (cấm truy cập).
 
+2. Nhìn vào log này `=>0x778cf6800000: f1 f1 f1 f1 00 00[04]f3 f3 f3 f3 f3 00 00 00 00` có thể giúp mình thấy ASan đặt bẫy như này f1 là vùng đặt bẫy bên trái chiếm 32 bit. Thì 32 bit này chứa các metadata của ASan về file. Còn 00 là vùng bộ nhớ 8 byte an toàn. Vì kiểu dữ liệu mình 4 byte nên một shadow byte của mình có thể là c[0], c[1]. Bạn nhìn thêm phần `00[04]f3` có thể hiểu là ở đây có 4 byte hợp lệ và 4 byte còn lại không hợp lệ.
 
+--- 
+
+## Các loại lỗi ASan phát hiện được
+
+AddressSanitizer (ASan) gắn các vùng đệm bảo vệ (*redzone*) và bản đồ *shadow memory* để bắt các lỗi truy cập bộ nhớ phổ biến trong C/C++:
+
+| Tên lỗi trong log ASan | Nguyên nhân thường gặp | Mã shadow byte |
+| :--- | :--- | :---: |
+| **`stack-buffer-overflow`** | Truy cập vượt biên mảng tĩnh hoặc biến cục bộ trên stack | `f1` / `f2` / `f3` |
+| **`heap-buffer-overflow`** | Tràn mảng cấp phát động (`new[]`, `malloc`) hoặc đọc quá biên `std::vector` | `fa` |
+| **`heap-use-after-free`** | Dùng con trỏ sau khi vùng nhớ đã bị giải phóng (`delete` / `free`) | `fd` |
+| **`stack-use-after-scope`** | Lưu con trỏ/tham chiếu tới biến khai báo trong block `{ ... }` rồi dùng bên ngoài | `f8` |
+| **`stack-use-after-return`** | Hàm trả về con trỏ hoặc tham chiếu tới biến cục bộ của chính nó | `f5` |
+| **`global-buffer-overflow`** | Truy cập vượt biên mảng toàn cục (global hoặc `static`) | `f9` |
+| **`detected memory leaks`** | Quên giải phóng bộ nhớ động trước khi thoát chương trình *(LeakSanitizer tích hợp sẵn trên Linux)* | *(báo lúc thoát)* |
+
+> [!TIP]
+> Khi mảng có kích thước không chia hết cho 8 byte (ví dụ `int c[5]` = 20 byte), lỗi tràn sát biên sẽ trỏ vào mã bán phần từ **`01` đến `07`** (ví dụ `[04]`) thay vì `f3`.
+
+---
+
+## Những điểm mù ASan KHÔNG phát hiện được
+
+Chương trình chạy qua ASan không báo lỗi **không đồng nghĩa** với việc code đã sạch hoàn toàn. ASan có 4 giới hạn chính:
+
+- **Dùng biến chưa khởi tạo (Uninitialized memory):** Ví dụ `int x; std::cout << x;`. ASan chỉ kiểm tra vùng nhớ đó *có hợp lệ để truy cập không*, không kiểm tra biến *đã được gán giá trị hay chưa* (cần dùng Valgrind Memcheck hoặc MSan).
+- **Lỗi toán học & Undefined Behavior (UB):** Tràn số nguyên có dấu (*signed integer overflow*), chia cho `0`, dịch bit vượt kích thước kiểu dữ liệu (`1 << 32`). Cần bật thêm **UBSan** (`-fsanitize=undefined`).
+- **Tranh chấp đa luồng (Data race):** Nhiều luồng cùng đọc/ghi một biến dùng chung mà không có cơ chế đồng bộ (`std::mutex`, `std::atomic`). Cần dùng **TSan** (`-fsanitize=thread`, lưu ý không chạy chung với ASan).
+- **Truy cập "nhảy cóc" vượt qua redzone:** Nếu chỉ số lệch đủ lớn để nhảy hẳn qua lớp redzone và đáp trúng vùng nhớ hợp lệ (`00`) của biến khác, ASan sẽ không phát hiện ra.
+
+> [!NOTE]
+> Khi debug C++ thực tế, nên kết hợp ASan với UBSan:
+> ```bash
+> g++ -fsanitize=address,undefined -g -O1 -fno-omit-frame-pointer main.cpp -o main
+> ```
