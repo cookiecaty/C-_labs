@@ -20,18 +20,22 @@ int z = a[3]; // Đọc lố 1 ô ra ngoài mảng
 ```
 # Bố trí trong RAM: Bình thường vs. Khi bật ASan
 
-* Bình thường *
-|  a[0]  |  a[1]  |  a[2]  |  biến khác / dữ liệu rác  |
-|   10   |   20   |   30   |          ???              |
-                             ^
-                             a[3] trỏ vào đây -> đọc trộm thành công, im re!
+### Bình thường
 
-* Khi bật Asan *
-|  REDZONE  |  a[0]  |  a[1]  |  a[2]  |  REDZONE  |  biến khác...  |
-|  (ASan gác ở đây) |   10   |   20   |   30   |  (ASan gác ở đây) |                |
-                                         ^
-                                         a[3] chọc đúng vào REDZONE!
+| `a[0]` | `a[1]` | `a[2]` | biến khác / dữ liệu rác |
+| :---: | :---: | :---: | :---: |
+| 10 | 20 | 30 | `???` (**`a[3]`** trỏ vào đây) |
 
+> `a[3]` đọc trộm thành công, im re!
+
+
+### Khi bật ASan
+
+| REDZONE | `a[0]` | `a[1]` | `a[2]` | REDZONE | biến khác... |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| *(ASan gác)* | 10 | 20 | 30 | *(ASan gác — **`a[3]`** chọc vào đây)* | |
+
+> `a[3]` chọc đúng vào **REDZONE** -> ASan báo lỗi ngay!
 
 ---
 ## Lệnh kiểm tra mà ASan tự chèn vào code
