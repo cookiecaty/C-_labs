@@ -177,4 +177,4 @@ int main() {
   ```
 
 
-  [!NOTE]> Nguồn tham khảo https://cppcheatsheet.com/notes/debug/gdb.html
+>[!NOTE] Nguồn tham khảo https://cppcheatsheet.com/notes/debug/gdb.html

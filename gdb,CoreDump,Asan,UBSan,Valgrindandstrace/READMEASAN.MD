@@ -161,6 +161,7 @@ Address 0x778cf6800034 is located in stack of thread T0 at offset 52 in frame
 1. `'c' (line 4)` biến bị tràn tên c ở dòng 4 
 2. [32, 52) vùng nhớ hợp lệ của bộ nhớ. Đối với thông tin này ta có vùng nhớ hợp lệ là 52-32 = 20 Byte. Với kích thước ở phần trên ta biết kích thước 4 byte thì với phần này ta sẽ đoán được mảng được khai báo như nào [Kiểu dữ liệu 4 byte] c[5];
 3. Memory access at offset 52 overflows this variable Tức nghĩa là truy cập ở vùng nhớ byte 52, mà vùng nhớ hợp lệ là [32,52) nên có thể dự đoán gọi c[5] 
+-> [32,36) (c[0]), [36,40) (c[1]), [40, 44) (c[2]), [44,48) (c[3]), [48,52) (c[4]) 
 
 
 ## Shadow byte để xem ASan đặt bẫy ở đây:
@@ -179,5 +180,9 @@ Shadow bytes around the buggy address:
   0x778cf6800200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
   0x778cf6800280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 ```
+1. Ở đây 1 shadow byte = 8 byte 
+> ***:** Ở đây trước đó mình có câu hỏi nếu mà gọi int c[5] tức là cấp 20 byte thì ASan sẽ làm gì.
+** ASan sẽ cấp trọn 24 byte, nhưng giá trị shadow byte (từ 1 -> 7) để khóa chặt phần thừa còn lại
+**Quy tắc cực kỳ gọn**: nếu 1 shadow byte mang giá trị k (từ 1 đến 7), điều đó có nghĩa là chỉ k byte đầu tiên trong cụm 8 byte đó là hợp lệ, còn 8 - k byte phía sau bị đánh độc (cấm truy cập).
 
 
