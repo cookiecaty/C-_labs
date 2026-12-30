@@ -175,3 +175,6 @@ int main() {
   ```bash
   g++ -g -O0 -fsanitize=address,undefined main.cpp -o main
   ```
+
+
+  [!NOTE]> Nguồn tham khảo https://cppcheatsheet.com/notes/debug/gdb.html
