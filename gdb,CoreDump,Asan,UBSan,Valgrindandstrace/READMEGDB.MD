@@ -81,7 +81,7 @@ GDB hỗ trợ viết tắt lệnh (`b`, `r`, `n`, `s`, `p`, `c`). Nhấn **Ente
 | `x/16xw ptr` | — | Soi 16 word (4 byte) dạng hex bắt đầu từ `ptr` |
 | `x/s ptr` | — | Đọc vùng nhớ tại `ptr` như C-string |
 | `disas main` | — | Xem mã assembly của hàm `main` |
-
+| `disas` | — | Xem mã assembly của toàn bộ chương trình |
 ---
 
 ## 3. Quy trình gỡ lỗi theo tình huống
