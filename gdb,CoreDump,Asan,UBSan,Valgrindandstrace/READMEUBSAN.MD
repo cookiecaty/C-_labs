@@ -87,3 +87,16 @@ int main() {
 | `g++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all main.cpp -o app` | Ghép đồng thời ASan + UBSan | Cấu hình "vàng" chạy hàng ngày cho hầu hết dự án C/C++. |
 | `UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 ./app` | `print_stacktrace=1`: in full call stack; `halt_on_error=1`: thoát ngay với exit code khác 0 | Điều khiển hành vi runtime của UBSan mà không cần biên dịch lại. |
 | `g++ -std=c++20 -O2 -fsanitize=undefined -fsanitize-trap=undefined main.cpp -o app` | `-fsanitize-trap=undefined`: sinh lệnh trap CPU (`SIGILL`) thay vì link `libubsan` | Kiểm chứng cơ chế hardening nhẹ cho môi trường không có `libubsan`. |
+
+
+---
+### Từ điển thuật ngữ 
+
+| Thuật ngữ | Định nghĩa |
+| :--- | :--- |
+| **Undefined Behavior (UB)** | Hành vi mà chuẩn C/C++ không định nghĩa kết quả; trình biên dịch được phép giả định nó không bao giờ xảy ra để tối ưu hóa. |
+| **Instrumentation** | Kỹ thuật trình biên dịch tự động chèn thêm mã máy kiểm tra vào chương trình trong quá trình biên dịch. |
+| **Signed Integer Overflow** | Phép toán trên số nguyên có dấu vượt ngoài dải `[INT_MIN, INT_MAX]`. Trong C/C++, tràn số nguyên có dấu là **UB**, còn tràn số nguyên không dấu (`unsigned`) là wrap-around hợp lệ (modulo 2^N). |
+| **Memory Alignment** | Yêu cầu địa chỉ bộ nhớ của một biến phải chia hết cho kích thước căn lề của nó (ví dụ `uint32_t` thường yêu cầu địa chỉ chia hết cho `4`). |
+| **Recoverable vs. Fatal Check (`-fno-sanitize-recover=all`)** | Chế độ cho phép chương trình chạy tiếp sau khi in lỗi UB (mặc định) so với chế độ dừng ngay lập tức với mã thoát khác `0`. |
+| **Intra-object Out-of-Bounds** | Truy cập vượt biên một mảng nằm bên trong một `struct`, lấn sang vùng nhớ của trường (`field`) khác cùng `struct` đó — lỗi mà ASan thường bỏ sót nhưng UBSan `bounds` bắt được. |
