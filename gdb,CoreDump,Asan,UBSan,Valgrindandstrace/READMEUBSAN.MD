@@ -53,3 +53,37 @@ flowchart TD
 | **Con trỏ & Alignment** (`null`, `alignment`, `object-size`) | `*nullptr`, ép `char*` lẻ địa chỉ sang `uint32_t*` | Trên x86_64, CPU tự chịu đựng unaligned load nên code chạy im lặng; sang ARM hoặc lệnh SIMD sẽ `SIGBUS`/`SIGSEGV`. |
 | **Biên mảng & Kiểu dữ liệu** (`bounds`, `enum`, `bool`) | `pkt.header[4]` tràn sang field kế tiếp trong struct | ASan không bắt được lỗi tràn *bên trong cùng một struct* (intra-object), nhưng UBSan `bounds` bắt được ngay. |
 | **Hàm & Vòng đời điều khiển** (`return`, `unreachable`, `vptr`) | Hàm non-void quên `return`, ép kiểu sai đa hình (`vptr`) | Trả về giá trị rác trong thanh ghi `eax`/`rax`, gây lỗi logic khó tái hiện. |
+
+
+---
+## Ví dụ biên dịch với UBSan
+
+
+ ```cpp
+#include <iostream>
+
+int add(int a, int b) {
+    return a + b;
+}
+//INT_MAX 2147483647 
+int main() {
+    std::cout << add(2147483647, 100) << '\n';
+}
+
+ ```
+ ```bash 
+ g++ -g -fsanitize=undefined a.cpp -o main
+ ```
+ #### Sẽ được báo lỗi tràn số 
+ ```
+ a.cpp:4:16: runtime error: signed integer overflow: 2147483647 + 100 cannot be represented in type 'int'
+-2147483549 
+```
+---
+# Lênh bỏ túi
+| Lệnh / Cờ | Giải thích từng cờ | Dùng để kiểm chứng gì? |
+| :--- | :--- | :--- |
+| `g++ -std=c++20 -O1 -g -fsanitize=undefined -fno-sanitize-recover=all main.cpp -o app` | `-O1`: tối ưu nhẹ; `-g`: giữ số dòng/symbol; `-fsanitize=undefined`: bật UBSan; `-fno-sanitize-recover=all`: dừng ngay khi gặp UB | Build chuẩn cho dev/CI để phát hiện UB và làm fail test ngay lập tức. |
+| `g++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all main.cpp -o app` | Ghép đồng thời ASan + UBSan | Cấu hình "vàng" chạy hàng ngày cho hầu hết dự án C/C++. |
+| `UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 ./app` | `print_stacktrace=1`: in full call stack; `halt_on_error=1`: thoát ngay với exit code khác 0 | Điều khiển hành vi runtime của UBSan mà không cần biên dịch lại. |
+| `g++ -std=c++20 -O2 -fsanitize=undefined -fsanitize-trap=undefined main.cpp -o app` | `-fsanitize-trap=undefined`: sinh lệnh trap CPU (`SIGILL`) thay vì link `libubsan` | Kiểm chứng cơ chế hardening nhẹ cho môi trường không có `libubsan`. |
